@@ -661,7 +661,7 @@ function loadAll(){
     }).withFailureHandler(function(e){S.loading=false;say('Stopped: '+e.message+'. Press the button again to continue.')}).loadNext();
   })();
 }
-function findItem(k){return ITEMS.concat(S.big?S.big.items:[]).filter(function(x){return x.key===k})[0]}
+function findItem(k){return ITEMS.concat(S.big?S.big.items:[],S.mv?S.mv.items:[]).filter(function(x){return x.key===k})[0]}
 document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.b;if(k){if(k==='q')big().q=e.target.value;else big().f[k]=e.target.value}if(e.target.id==='lk')big().link=e.target.value});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.b){big().stack=[null];big().auto=0;bigRun(null)}});
 function save(key,status,next,note){
@@ -694,7 +694,9 @@ document.addEventListener('click',function(e){
   if(a==='quick'){var d=new Date();d.setDate(d.getDate()+Number(b.dataset.n));var fu=DB.follow[v];save(v,fu.status,d.toLocaleDateString('en-CA'),fu.note);return}
   if(a==='loadall'){loadAll();return}
   if(a==='star'&&i){var ex=mk('star',v);
-    setM(v,'star',ex?ex.value:markVal(i),!ex,function(){if(S.view==='Database')bigList();else if(S.view==='Starred')mvList();else list()});return}
+    setM(v,'star',ex?ex.value:markVal(i),!ex,function(){
+      if(ex&&S.big&&S.big.rows&&(i.raw||[]).some(function(r){return r._id})){var have={};S.big.rows.forEach(function(r){have[r._id]=1});var add=i.raw.filter(function(r){return r._id&&!have[r._id]});if(add.length){add.forEach(function(r){S.big.rows.push(r)});S.big.items=bigItems(S.big.rows)}}
+      if(S.view==='Database')bigList();else if(S.view==='Starred')mvList();else list()});return}
   if(a==='trash'&&i){if(!confirm('Move "'+i.name+'" to Trash? You can restore it later from the Trash tab.'))return;
     var sx=mk('star',v);if(sx)setM(v,'star',sx.value,false);
     setM(v,'trash',markVal(i),true,function(){if(S.view==='Database')bigList();else if(S.view==='Starred'||S.view==='Trash')mvList();else list()});return}
